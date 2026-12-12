@@ -1,16 +1,18 @@
 # Graph representation
+
 graph = {
-    'S': {'A': 3, 'C': 2, 'D': 2},
-    'A': {},
-    'B': {'E': 2},
-    'C': {'F': 1},
-    'D': {'B': 3, 'G': 8},
-    'E': {'G': 2},
-    'F': {'E': 0, 'G': 4},
-    'G': {}
+    'S': [('A', 3), ('C', 2), ('D', 2)],
+    'A': [],
+    'B': [('E', 2)],
+    'C': [('F', 1)],
+    'D': [('B', 3), ('G', 8)],
+    'E': [('G', 2)],
+    'F': [('E', 0), ('G', 4)],
+    'G': []
 }
 
 # Heuristic values
+
 Heuristic = {
     'S': 20,
     'A': 18,
@@ -23,61 +25,67 @@ Heuristic = {
 }
 
 
+# A* Search Function
+
 def A_star(startingNode, goal, myGraph):
 
     cost = 0
+
     path = [startingNode]
+
     visited = []
 
-    queue = []
-    queue.append((startingNode, path, cost))
+    queue = [cost, path]
 
     while queue:
 
-
+        index = 0
         minIndex = 0
 
-        for i in range(len(queue)):
+        while index < len(queue):
 
-            currentNode = Heuristic[queue[minIndex][0]] + queue[minIndex][2]
+            currentNode = Heuristic[queue[minIndex + 1][-1]] + queue[minIndex]
 
-            nextNode = Heuristic[queue[i][0]] + queue[i][2]
+            nextNode = Heuristic[queue[index + 1][-1]] + queue[index]
 
             if currentNode > nextNode:
-                minIndex = i
+                minIndex = index
 
+            index = index + 2
 
+        cost = queue.pop(minIndex)
 
+        path = queue.pop(minIndex)
 
-        # Remove the selected tuple
-        node, path, cost = queue.pop(minIndex)
+        last_visited = path[-1]
 
-        if node in visited:
-            continue
+        if last_visited not in visited:
 
-        visited.append(node)
+            visited.append(last_visited)
 
         # Goal test
-        if node == goal:
+
+        if last_visited == goal:
+
             print("Order of nodes added to the explored set:", visited)
-            return path, cost
+
+            path.append(cost)
+
+            return path
 
         # Expand neighbours
-        for child in myGraph[node].keys():
+
+        for child, edgeCost in myGraph[last_visited]:
 
             newPath = list(path)
+
             newPath.append(child)
 
-            newCost = cost + myGraph[node][child]
+            queue.append(cost + edgeCost)
 
-            queue.append((child, newPath, newCost))
+            queue.append(newPath)
 
 
 # Run the algorithm
-result = A_star('S', 'G', graph)
 
-print("A* path:")
-print(" -> ".join(result[0]))
-
-print("Total cost:")
-print(result[1])
+print(A_star('S', 'G', graph))
